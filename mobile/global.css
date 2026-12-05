@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --color-primary: #251e54;
+  --color-secondary: #2563eb;
+  --color-tertiary: #78ecc9;
+  --color-canvas: #f0f4f9;
+  --color-surface: #ffffff;
+  --color-success: #10b981;
+  --color-expense: #ef4444;
+  --color-amber: #f59e0b;
+  --color-accent: #b541fa;
+  --color-health: #ec4899;
+  --color-ink: #251e54;
+  --color-ink-secondary: #64748b;
+  --color-ink-muted: #94a3b8;
+  --color-border: #e2e8f0;
+  --font-sans: 'PlusJakartaSans_400Regular';
+  --font-medium: 'PlusJakartaSans_500Medium';
+  --font-semibold: 'PlusJakartaSans_600SemiBold';
+  --font-bold: 'PlusJakartaSans_700Bold';
+  --radius-card: 1.25rem;
+  --radius-input: 0.875rem;
+  --radius-pill: 9999px;
+}

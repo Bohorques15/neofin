@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#f6faff;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#0051d5", "secondary-fixed-dim": "#b4c5ff", "border-subtle": "#E2E8F0", "on-tertiary": "#ffffff", "on-tertiary-container": "#19a081", "inverse-surface": "#2c3135", "surface-white": "#FFFFFF", "expense-red": "#EF4444", "primary": "#10053f", "primary-fixed-dim": "#c7bfff", "tertiary-fixed": "#83f7d4", "on-surface": "#171c20", "background": "#f6faff", "on-secondary-fixed": "#00174b", "on-primary-container": "#8d86c3", "tertiary-container": "#002d22", "on-tertiary-fixed-variant": "#005140", "on-primary-fixed-variant": "#463f77", "on-surface-variant": "#47454f", "surface-container-highest": "#dfe3e8", "text-primary": "#251E54", "outline": "#787680", "secondary-fixed": "#dbe1ff", "surface": "#f6faff", "surface-container-high": "#e4e9ed", "accent-purple": "#B541FA", "success-green": "#10B981", "surface-dim": "#d6dadf", "on-secondary-fixed-variant": "#003ea8", "on-primary-fixed": "#1a1249", "on-tertiary-fixed": "#002118", "primary-fixed": "#e5deff", "tertiary-fixed-dim": "#66dab8", "on-primary": "#ffffff", "on-error-container": "#93000a", "surface-container-lowest": "#ffffff", "surface-tint": "#5e5790", "text-muted": "#94A3B8", "surface-variant": "#dfe3e8", "text-secondary": "#64748B", "on-secondary-container": "#fefcff", "surface-container-low": "#f0f4f9", "primary-container": "#251e54", "secondary-container": "#316bf3", "surface-container": "#eaeef3", "error-container": "#ffdad6", "tertiary": "#00160f", "inverse-primary": "#c7bfff", "on-background": "#171c20", "surface-bright": "#f6faff", "on-secondary": "#ffffff", "error": "ba1a1a", "outline-variant": "#c9c5d0", "on-error": "#ffffff", "inverse-on-surface": "#edf1f6", "category-amber": "#F59E0B" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "margin": "1.25rem", "margin-sm": "1rem", "gutter-sm": "0.75rem", "space-sm": "0.5rem", "space-md": "0.75rem", "space-xl": "1.75rem", "space-lg": "1.25rem", "gutter": "1rem" }, "fontFamily": { "label-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "caption": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "metric-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "metric-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-sm": ["17px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "caption": ["10px", { "lineHeight": "14px", "fontWeight": "500" }], "display-hero": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "metric-md": ["18px", { "lineHeight": "24px", "fontWeight": "700" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "metric-lg": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(37,30,84,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><img alt="Finanzas App Logo" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1V4VwIeXPS_SFff9PbuzlmA5roEEfcbkeNOuUce7DLDiwkFmVFmH_VfNktfjBl_RW4wtbFEbAL-L1EyNvgeeF2RlRJNE6cr6UGLNwuyU1VBYdiq3zzXnBd41VXF9k1JDUOWuPkpqnAs_a_AW0Lfz5x65jbuvy1QsH495v4yCLIGtNLG0verolug0UNSLlYhmF4evcWmU353DBOfPeY7il-NL37U--RmKRJvpzElqXKMV0DlgurO4xt7N94"><div class="flex flex-col truncate"><span class="font-caption text-caption text-text-secondary uppercase tracking-wider">Finanzas</span><h1 class="font-headline-sm text-headline-sm text-text-primary font-bold truncate leading-tight">Resumen</h1></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Selector de periodo" class="h-11 w-11 flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">calendar_month</span></button><button aria-label="Notificaciones" class="h-11 w-11 flex items-center justify-center rounded-full text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors relative" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-expense-red"></span></button><button aria-label="Perfil" class="h-11 w-11 flex items-center justify-center rounded-full" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7tmazH68Q8tyvVXGj9_l7_G1UWXeFH9Q193V77B2BIbTcy9yyy0k6nscT93_YSpP8FUP5QhBlVZMaqgiw_ZaugsUreFFpRfsNjojtrE9FlZHJ6wHhwqdBCwfjizOnk73C79fUVHQC9-xUBKEKkGhPnw-cpyO_NfpxwYp5Z4t7A5A9d_uTyLNb-XyT3pZFlMgZmB1lX96KZeWy5V8OJbYmNHgNA_NkZmPssTYxbS7-hkHPrS0rs1F3eA"></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- Header / Greeting Section -->
+<div class="px-margin pt-2 pb-4 flex items-center justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-lg text-headline-lg text-text-primary tracking-tight font-bold">¡Hola, Juan!</span>
+<span class="text-2xl select-none transform hover:rotate-12 transition-transform inline-block">👋</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Aquí tienes un resumen de tus finanzas</p>
+</div>
+<!-- Date selector pill -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-white shadow-sm text-text-primary active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span>
+<span class="font-label-sm text-label-sm">Mayo 2024</span>
+<span class="material-symbols-outlined text-[14px] text-text-secondary">expand_more</span>
+</button>
+</div>
+<!-- KPI Cards Scroller -->
+<div class="w-full overflow-x-auto no-scrollbar px-margin pb-1">
+<div class="flex items-stretch gap-space-sm min-w-max">
+<!-- KPI 1: Ingresos -->
+<div class="flex flex-col items-center justify-between w-[100px] p-3 rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">Ingresos</span>
+<div class="my-2.5 w-10 h-10 rounded-full bg-success-green/10 flex items-center justify-center text-success-green">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+</div>
+<span class="font-metric-md text-metric-md text-success-green font-bold leading-tight">$2,850</span>
+<div class="flex items-center gap-0.5 mt-1 text-success-green">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span class="font-caption text-caption font-semibold">12% vs Abr</span>
+</div>
+</div>
+<!-- KPI 2: Gastos -->
+<div class="flex flex-col items-center justify-between w-[100px] p-3 rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">Gastos</span>
+<div class="my-2.5 w-10 h-10 rounded-full bg-expense-red/10 flex items-center justify-center text-expense-red">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">shopping_bag</span>
+</div>
+<span class="font-metric-md text-metric-md text-expense-red font-bold leading-tight">$1,450.75</span>
+<div class="flex items-center gap-0.5 mt-1 text-expense-red">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span class="font-caption text-caption font-semibold">8% vs Abr</span>
+</div>
+</div>
+<!-- KPI 3: Ahorro -->
+<div class="flex flex-col items-center justify-between w-[100px] p-3 rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">Ahorro</span>
+<div class="my-2.5 w-10 h-10 rounded-full bg-category-amber/10 flex items-center justify-center text-category-amber"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">savings</span></div>
+<span class="font-metric-md text-metric-md text-category-amber font-bold leading-tight">$1,399.25</span>
+<div class="flex items-center gap-0.5 mt-1 text-success-green">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span class="font-caption text-caption font-semibold">20% vs Abr</span>
+</div>
+</div>
+<!-- KPI 4: % Ahorro -->
+<div class="flex flex-col items-center justify-between w-[100px] p-3 rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<span class="font-label-sm text-label-sm text-text-secondary font-medium">% Ahorro</span>
+<div class="my-2.5 w-10 h-10 rounded-full bg-accent-purple/10 flex items-center justify-center text-accent-purple">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">pie_chart</span>
+</div>
+<span class="font-metric-md text-metric-md text-accent-purple font-bold leading-tight">49%</span>
+<div class="flex items-center gap-0.5 mt-1 text-success-green">
+<span class="material-symbols-outlined text-[12px]">arrow_upward</span>
+<span class="font-caption text-caption font-semibold">6 pp vs Abr</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Mid Section: Category Donut & Expense Chart Split / Cards -->
+<div class="px-margin pt-space-lg grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Card 1: Gastos por categoría -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<div>
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-headline-sm text-headline-sm text-text-primary">Gastos por categoría</h2>
+<span class="material-symbols-outlined text-[20px] text-text-muted">pie_chart</span>
+</div>
+<!-- Donut Visual (Inline SVG) -->
+<div class="relative flex items-center justify-center my-3">
+<svg class="w-44 h-44 -rotate-90 transform" viewBox="0 0 160 160">
+<!-- Background base ring -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#F0F4F9" stroke-width="20"></circle>
+<!-- Vivienda (35% -> stroke-dasharray ~ 136 253) #0051d5 -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#6C38CC" stroke-dasharray="136 253" stroke-dashoffset="0" stroke-linecap="round" stroke-width="20"></circle>
+<!-- Alimentación (22% -> stroke-dasharray ~ 85 304) #10B981 -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#10B981" stroke-dasharray="85 304" stroke-dashoffset="-140" stroke-linecap="round" stroke-width="20"></circle>
+<!-- Transporte (14% -> stroke-dasharray ~ 54 335) #F59E0B -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#F59E0B" stroke-dasharray="54 335" stroke-dashoffset="-229" stroke-linecap="round" stroke-width="20"></circle>
+<!-- Entretenimiento (12% -> stroke-dasharray ~ 46 343) #B541FA -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#B541FA" stroke-dasharray="46 343" stroke-dashoffset="-287" stroke-linecap="round" stroke-width="20"></circle>
+<!-- Salud (8% -> stroke-dasharray ~ 31 358) #EF4444 -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#EF4444" stroke-dasharray="31 358" stroke-dashoffset="-337" stroke-linecap="round" stroke-width="20"></circle>
+<!-- Otros (7% -> stroke-dasharray ~ 27 362) #94A3B8 -->
+<circle cx="80" cy="80" fill="none" r="62" stroke="#94A3B8" stroke-dasharray="27 362" stroke-dashoffset="-372" stroke-linecap="round" stroke-width="20"></circle>
+</svg>
+<div class="absolute flex flex-col items-center justify-center text-center">
+<span class="font-metric-md text-metric-md text-text-primary font-bold tracking-tight">$1,450.75</span>
+<span class="font-caption text-caption text-text-secondary uppercase">Total</span>
+</div>
+</div>
+<!-- Category Legend Breakdown -->
+<div class="flex flex-col gap-2 mt-4">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="text-text-primary font-medium">Vivienda</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$520.00</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">35%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-success-green"></span>
+<span class="text-text-primary font-medium">Alimentación</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$320.50</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">22%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-category-amber"></span>
+<span class="text-text-primary font-medium">Transporte</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$210.25</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">14%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-accent-purple"></span>
+<span class="text-text-primary font-medium">Entretenimiento</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$180.00</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">12%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-expense-red"></span>
+<span class="text-text-primary font-medium">Salud</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$120.00</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">8%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-text-muted"></span>
+<span class="text-text-primary font-medium">Otros</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-text-primary font-semibold">$100.00</span>
+<span class="text-text-secondary w-8 text-right font-caption text-caption">7%</span>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full mt-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md flex items-center justify-center gap-1 active:scale-[0.98] transition-all" type="button" style="color: rgb(108, 56, 204); background-color: rgb(242, 237, 250);">
+        Ver detalle
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- Card 2: Evolución de gastos -->
+<div class="flex flex-col justify-between p-space-lg rounded-2xl bg-surface-white shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)]">
+<div>
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-headline-sm text-headline-sm text-text-primary">Evolución de gastos</h2>
+<span class="material-symbols-outlined text-[20px]" style="color: rgb(108, 56, 204);">show_chart</span>
+</div>
+<!-- Line Chart Visual (Inline SVG) -->
+<div class="w-full mt-2">
+<svg class="w-full h-40 overflow-visible" viewBox="0 0 300 150">
+<defs>
+<linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#6C38CC" stop-opacity="0.2"></stop>
+<stop offset="100%" stop-color="#0051d5" stop-opacity="0.0"></stop>
+</linearGradient>
+</defs>
+<!-- Y Axis guides -->
+<line stroke="#F0F4F9" stroke-dasharray="4 4" stroke-width="1.5" x1="30" x2="290" y1="20" y2="20"></line>
+<text class="fill-text-muted text-[10px] font-caption" x="5" y="23">2k</text>
+<line stroke="#F0F4F9" stroke-dasharray="4 4" stroke-width="1.5" x1="30" x2="290" y1="55" y2="55"></line>
+<text class="fill-text-muted text-[10px] font-caption" x="5" y="58">1.5k</text>
+<line stroke="#F0F4F9" stroke-dasharray="4 4" stroke-width="1.5" x1="30" x2="290" y1="90" y2="90"></line>
+<text class="fill-text-muted text-[10px] font-caption" x="5" y="93">1k</text>
+<line stroke="#F0F4F9" stroke-dasharray="4 4" stroke-width="1.5" x1="30" x2="290" y1="125" y2="125"></line>
+<text class="fill-text-muted text-[10px] font-caption" x="5" y="128">500</text>
+<!-- Chart Fill Area -->
+<polygon fill="url(#chartGradient)" points="45,95 100,68 155,38 210,80 265,65 265,130 45,130"></polygon>
+<!-- Main Line Path -->
+<polyline fill="none" points="45,95 100,68 155,38 210,80 265,65" stroke="#6C38CC" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></polyline>
+<!-- Data Dots -->
+<circle class="stroke-surface-white stroke-[2]" cx="45" cy="95" fill="#0051d5" r="4"></circle>
+<circle class="stroke-surface-white stroke-[2]" cx="100" cy="68" fill="#0051d5" r="4"></circle>
+<circle class="stroke-surface-white stroke-[2.5]" cx="155" cy="38" fill="#6C38CC" r="5"></circle>
+<circle class="stroke-surface-white stroke-[2]" cx="210" cy="80" fill="#0051d5" r="4"></circle>
+<circle class="stroke-surface-white stroke-[2]" cx="265" cy="65" fill="#0051d5" r="4"></circle>
+<!-- X Axis Labels -->
+<text class="fill-text-secondary text-[11px] font-caption" text-anchor="middle" x="45" y="146">Ene</text>
+<text class="fill-text-secondary text-[11px] font-caption" text-anchor="middle" x="100" y="146">Feb</text>
+<text class="fill-text-secondary text-[11px] font-caption font-semibold" text-anchor="middle" x="155" y="146">Mar</text>
+<text class="fill-text-secondary text-[11px] font-caption" text-anchor="middle" x="210" y="146">Abr</text>
+<text class="fill-text-primary text-[11px] font-caption font-bold" text-anchor="middle" x="265" y="146">May</text>
+</svg>
+</div>
+<!-- Total summary strip -->
+<div class="mt-4 p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-text-secondary uppercase">Gasto total mayo</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-headline-sm text-headline-sm text-text-primary font-bold">$1,450.75</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-expense-red/10 text-expense-red font-caption text-caption font-semibold">
+                ↑ 8%
+              </span>
+</div>
+</div>
+<span class="font-caption text-caption text-text-muted">vs Abril 2024</span>
+</div>
+</div>
+<button class="w-full mt-5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md flex items-center justify-center gap-1 active:scale-[0.98] transition-all" type="button" style="color: rgb(108, 56, 204); background-color: rgb(242, 237, 250);">
+        Ver análisis
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Bottom Section: Resumen de Gastos / Transacciones Recientes -->
+<div class="px-margin pt-space-xl">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-text-primary font-bold">Resumen de gastos</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-text-secondary font-caption text-caption">5 recientes</span>
+</div>
+<a class="text-secondary font-label-sm text-label-sm hover:underline flex items-center gap-0.5" href="#" style="color: rgb(108, 56, 204);">
+        Ver todas
+        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+<!-- Transactions List Container -->
+<div class="bg-surface-white rounded-2xl shadow-[0_4px_20px_-2px_rgba(37,30,84,0.04)] overflow-hidden">
+<!-- Item 1: Supermercado Walmart -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-10 rounded-lg bg-surface-container-low text-text-secondary flex-shrink-0">
+<span class="font-metric-md text-[13px] font-bold text-text-primary leading-tight">31</span>
+<span class="font-caption text-[9px] uppercase">May</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-success-green/10 text-success-green flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[15px] text-text-primary font-semibold truncate leading-tight">Supermercado</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Walmart Express</span>
+</div>
+</div>
+<div class="flex flex-col items-end flex-shrink-0 ml-2">
+<span class="font-metric-md text-metric-md text-text-primary font-bold">-$85.40</span>
+<span class="px-2 py-0.5 rounded-md bg-success-green/10 text-success-green font-caption text-caption mt-0.5">Alimentación</span>
+</div>
+</div>
+<div class="mx-3.5 h-[1px] bg-surface-container"></div>
+<!-- Item 2: Gasolina Pemex -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-10 rounded-lg bg-surface-container-low text-text-secondary flex-shrink-0">
+<span class="font-metric-md text-[13px] font-bold text-text-primary leading-tight">30</span>
+<span class="font-caption text-[9px] uppercase">May</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-category-amber/10 text-category-amber flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_gas_station</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[15px] text-text-primary font-semibold truncate leading-tight">Gasolina</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Estación Pemex 458</span>
+</div>
+</div>
+<div class="flex flex-col items-end flex-shrink-0 ml-2">
+<span class="font-metric-md text-metric-md text-text-primary font-bold">-$40.00</span>
+<span class="px-2 py-0.5 rounded-md bg-category-amber/10 text-category-amber font-caption text-caption mt-0.5">Transporte</span>
+</div>
+</div>
+<div class="mx-3.5 h-[1px] bg-surface-container"></div>
+<!-- Item 3: Spotify -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-10 rounded-lg bg-surface-container-low text-text-secondary flex-shrink-0">
+<span class="font-metric-md text-[13px] font-bold text-text-primary leading-tight">29</span>
+<span class="font-caption text-[9px] uppercase">May</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-accent-purple/10 text-accent-purple flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">music_note</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[15px] text-text-primary font-semibold truncate leading-tight">Spotify Premium</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Suscripción mensual</span>
+</div>
+</div>
+<div class="flex flex-col items-end flex-shrink-0 ml-2">
+<span class="font-metric-md text-metric-md text-text-primary font-bold">-$9.99</span>
+<span class="px-2 py-0.5 rounded-md bg-accent-purple/10 text-accent-purple font-caption text-caption mt-0.5">Entretenimiento</span>
+</div>
+</div>
+<div class="mx-3.5 h-[1px] bg-surface-container"></div>
+<!-- Item 4: Renta / Salario or Renta Departamento -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-10 rounded-lg bg-surface-container-low text-text-secondary flex-shrink-0">
+<span class="font-metric-md text-[13px] font-bold text-text-primary leading-tight">28</span>
+<span class="font-caption text-[9px] uppercase">May</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-secondary/10 text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">home</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[15px] text-text-primary font-semibold truncate leading-tight">Renta mensual</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Departamento Condesa</span>
+</div>
+</div>
+<div class="flex flex-col items-end flex-shrink-0 ml-2">
+<span class="font-metric-md text-metric-md text-text-primary font-bold">-$520.00</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary/10 text-secondary font-caption text-caption mt-0.5">Vivienda</span>
+</div>
+</div>
+<div class="mx-3.5 h-[1px] bg-surface-container"></div>
+<!-- Item 5: Farmacia -->
+<div class="flex items-center justify-between p-3.5 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex flex-col items-center justify-center w-9 h-10 rounded-lg bg-surface-container-low text-text-secondary flex-shrink-0">
+<span class="font-metric-md text-[13px] font-bold text-text-primary leading-tight">27</span>
+<span class="font-caption text-[9px] uppercase">May</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-expense-red/10 text-expense-red flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_pharmacy</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-[15px] text-text-primary font-semibold truncate leading-tight">Farmacia San Pablo</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Medicamentos</span>
+</div>
+</div>
+<div class="flex flex-col items-end flex-shrink-0 ml-2">
+<span class="font-metric-md text-metric-md text-text-primary font-bold">-$32.80</span>
+<span class="px-2 py-0.5 rounded-md bg-expense-red/10 text-expense-red font-caption text-caption mt-0.5">Salud</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interaction / Toast script -->
+<script>
+    (function () {
+      const cards = document.querySelectorAll('.hover\\:bg-surface-container-low\\/50');
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          card.classList.add('bg-secondary-fixed/40');
+          setTimeout(() => {
+            card.classList.remove('bg-secondary-fixed/40');
+          }, 200);
+        });
+      });
+    })();
+  </script>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-white/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(37,30,84,0.06)]" data-active-classes="text-secondary font-bold"><div class="flex items-center justify-around h-16 px-gutter relative"><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 transition-colors text-secondary font-bold" data-path="resumen" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-caption text-caption">Resumen</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-text-muted hover:text-text-primary transition-colors" data-path="transacciones" href="#"><span class="material-symbols-outlined text-[22px]">receipt_long</span><span class="font-caption text-caption">Transac.</span></a><div class="relative flex items-center justify-center min-w-[56px] h-12"><a aria-label="Nuevo registro" class="absolute -top-5 flex items-center justify-center w-14 h-14 rounded-full bg-secondary text-on-secondary shadow-[0_10px_20px_-3px_rgba(0,81,213,0.38)] active:scale-95 transition-transform" data-path="nueva-transaccion" href="#" style="background-color: rgb(108, 56, 204); box-shadow: rgba(108, 56, 204, 0.38) 0px 10px 20px -3px;"><span class="material-symbols-outlined text-[28px]">add</span></a></div><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-text-muted hover:text-text-primary transition-colors" data-path="presupuestos" href="#"><span class="material-symbols-outlined text-[22px]">pie_chart</span><span class="font-caption text-caption">Presupuesto</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 text-text-muted hover:text-text-primary transition-colors" data-path="reportes" href="#"><span class="material-symbols-outlined text-[22px]">bar_chart</span><span class="font-caption text-caption">Reportes</span></a></div></nav>
+
+</body></html>

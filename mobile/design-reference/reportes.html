@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Reportes - Analiza tus finanzas</title>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Custom Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#6C38CC',
+              50: '#F4EFFF',
+              100: '#E9DEFF',
+              500: '#8551E6',
+              600: '#6C38CC',
+              700: '#562CA7',
+              800: '#422082'
+            },
+            emerald: {
+              DEFAULT: '#10B981',
+              50: '#ECFDF5',
+              600: '#059669',
+            },
+            amber: {
+              DEFAULT: '#F59E0B',
+              50: '#FFFBEB',
+            },
+            coral: {
+              DEFAULT: '#EF4444',
+              50: '#FEF2F2',
+            },
+            surface: {
+              bg: '#F8F9FC',
+              card: '#FFFFFF',
+              border: '#EEF2F6',
+              muted: '#64748B'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(108, 56, 204, 0.06)',
+            'card': '0 2px 10px rgba(0, 0, 0, 0.03)',
+            'float': '0 8px 24px -4px rgba(108, 56, 204, 0.38)'
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles for clean SVG visual rendering -->
+<style data-purpose="custom-utilities">
+    /* Hide scrollbars for clean horizontal scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[#F8F9FC] text-slate-800 font-sans min-h-screen flex flex-col items-center antialiased pb-28">
+<!-- Mobile Container Wrapper -->
+<div class="w-full max-w-md flex flex-col relative px-4 pt-3 pb-6">
+<!-- BEGIN: HeaderSection -->
+<header class="w-full mb-4" data-purpose="app-header">
+<!-- Top Bar: Title & Export Button -->
+<div class="flex items-center justify-between mt-1 mb-2">
+<div>
+<h1 class="text-[26px] font-extrabold text-slate-900 tracking-tight leading-tight">Reportes</h1>
+<p class="text-xs font-semibold text-slate-500">Analiza tus finanzas</p>
+</div>
+<!-- Export Action Button -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-brand-600 shadow-sm active:scale-95 transition hover:bg-brand-50 hover:border-brand-100" type="button">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Exportar</span>
+</button>
+</div>
+<!-- Segment Tabs Navigation -->
+<div class="flex items-center p-1 bg-slate-100/90 rounded-2xl gap-1 mt-3" data-purpose="segment-tabs">
+<button class="flex-1 py-2 text-center text-xs font-bold rounded-xl bg-brand-600 text-white shadow-sm transition">
+          Resumen
+        </button>
+<button class="flex-1 py-2 text-center text-xs font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition">
+          Gastos
+        </button>
+<button class="flex-1 py-2 text-center text-xs font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition">
+          Ingresos
+        </button>
+<button class="flex-1 py-2 text-center text-xs font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition">
+          Comparativo
+        </button>
+</div>
+</header>
+<!-- END: HeaderSection -->
+<!-- BEGIN: FilterSelectors -->
+<section class="grid grid-cols-2 gap-2.5 mb-4" data-purpose="date-filters">
+<!-- Rango de Fechas Selector -->
+<div class="bg-white rounded-xl px-3 py-2 border border-slate-100 shadow-card flex items-center justify-between cursor-pointer active:bg-slate-50 transition">
+<div class="flex items-center gap-2 overflow-hidden">
+<svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div class="flex flex-col truncate">
+<span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Rango de fechas</span>
+<span class="text-xs font-bold text-slate-800 truncate">Mayo 2024</span>
+</div>
+</div>
+<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<!-- Comparar Con Selector -->
+<div class="bg-white rounded-xl px-3 py-2 border border-slate-100 shadow-card flex items-center justify-between cursor-pointer active:bg-slate-50 transition">
+<div class="flex items-center gap-2 overflow-hidden">
+<svg class="w-4 h-4 text-emerald shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div class="flex flex-col truncate">
+<span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Comparar con</span>
+<span class="text-xs font-bold text-slate-800 truncate">Abril 2024</span>
+</div>
+</div>
+<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</section>
+<!-- END: FilterSelectors -->
+<!-- BEGIN: KPICards -->
+<!-- Grid of Key Financial Indicators -->
+<section class="grid grid-cols-4 gap-2 mb-4" data-purpose="kpi-metrics-grid">
+<!-- Card: Gasto Total -->
+<div class="bg-white rounded-xl p-2.5 shadow-card border border-slate-100 flex flex-col justify-between">
+<span class="text-[11px] font-semibold text-slate-500">Gasto total</span>
+<div class="my-1">
+<p class="text-[13px] font-extrabold text-coral tracking-tight">-$1,450.75</p>
+</div>
+<div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-50 text-[10px] font-bold text-red-500 w-fit">
+<span>↑ 8%</span>
+</div>
+</div>
+<!-- Card: Ingreso Total -->
+<div class="bg-white rounded-xl p-2.5 shadow-card border border-slate-100 flex flex-col justify-between">
+<span class="text-[11px] font-semibold text-slate-500">Ingreso total</span>
+<div class="my-1">
+<p class="text-[13px] font-extrabold text-emerald tracking-tight">$2,850.00</p>
+</div>
+<div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-bold text-emerald w-fit">
+<span>↑ 12%</span>
+</div>
+</div>
+<!-- Card: Ahorro -->
+<div class="bg-white rounded-xl p-2.5 shadow-card border border-slate-100 flex flex-col justify-between">
+<span class="text-[11px] font-semibold text-slate-500">Ahorro</span>
+<div class="my-1">
+<p class="text-[13px] font-extrabold text-brand-600 tracking-tight">$1,399.25</p>
+</div>
+<div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-purple-50 text-[10px] font-bold text-brand-600 w-fit">
+<span>↑ 15%</span>
+</div>
+</div>
+<!-- Card: % Ahorro -->
+<div class="bg-white rounded-xl p-2.5 shadow-card border border-slate-100 flex flex-col justify-between">
+<span class="text-[11px] font-semibold text-slate-500">% Ahorro</span>
+<div class="my-1">
+<p class="text-[13px] font-extrabold text-indigo-950 tracking-tight">49%</p>
+</div>
+<div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-600 w-fit">
+<span>↑ 6 pp</span>
+</div>
+</div>
+</section>
+<!-- END: KPICards -->
+<!-- BEGIN: EvolutionChartSection -->
+<section class="bg-white rounded-2xl p-4 shadow-card border border-slate-100 mb-4" data-purpose="expense-evolution-chart">
+<!-- Section Header -->
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-sm font-bold text-slate-800">Evolución de gastos</h2>
+<!-- Time Filter Dropdown -->
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/80 text-[11px] font-bold text-slate-700">
+<span>Mensual</span>
+<svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- SVG Chart Line Canvas Area -->
+<div class="relative w-full h-44 mt-1">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 320 150">
+<defs>
+<!-- Gradient for Main Line Area Fill -->
+<lineargradient id="purpleGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#6C38CC" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#6C38CC" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Horizontal Grid Lines with Y-Labels -->
+<!-- $2,000 -->
+<line stroke="#F1F5F9" stroke-width="1" x1="38" x2="310" y1="15" y2="15"></line>
+<text fill="#94A3B8" font-size="9" font-weight="500" text-anchor="end" x="32" y="18">$2,000</text>
+<!-- $1,500 -->
+<line stroke="#F1F5F9" stroke-width="1" x1="38" x2="310" y1="45" y2="45"></line>
+<text fill="#94A3B8" font-size="9" font-weight="500" text-anchor="end" x="32" y="48">$1,500</text>
+<!-- $1,000 -->
+<line stroke="#F1F5F9" stroke-width="1" x1="38" x2="310" y1="75" y2="75"></line>
+<text fill="#94A3B8" font-size="9" font-weight="500" text-anchor="end" x="32" y="78">$1,000</text>
+<!-- $500 -->
+<line stroke="#F1F5F9" stroke-width="1" x1="38" x2="310" y1="105" y2="105"></line>
+<text fill="#94A3B8" font-size="9" font-weight="500" text-anchor="end" x="32" y="108">$500</text>
+<!-- $0 -->
+<line stroke="#E2E8F0" stroke-width="1" x1="38" x2="310" y1="135" y2="135"></line>
+<text fill="#94A3B8" font-size="9" font-weight="500" text-anchor="end" x="32" y="138">$0</text>
+<!-- Prior Month (Dotted Gray Line - Abril 2024) -->
+<!-- Points: Ene(50, 105), Feb(115, 80), Mar(180, 85), Abr(245, 118), May(300, 75) -->
+<polyline fill="none" points="50,105 115,80 180,85 245,118 300,75" stroke="#CBD5E1" stroke-dasharray="3,3" stroke-width="1.8"></polyline>
+<!-- Dotted Line Dots -->
+<circle cx="50" cy="105" fill="#94A3B8" r="2.5"></circle>
+<circle cx="115" cy="80" fill="#94A3B8" r="2.5"></circle>
+<circle cx="180" cy="85" fill="#94A3B8" r="2.5"></circle>
+<circle cx="245" cy="118" fill="#94A3B8" r="2.5"></circle>
+<circle cx="300" cy="75" fill="#94A3B8" r="2.5"></circle>
+<!-- Current Month Shaded Area (Mayo 2024) -->
+<polygon fill="url(#purpleGradient)" points="50,90 115,62 180,42 245,68 300,24 300,135 50,135"></polygon>
+<!-- Current Month Primary Solid Line (Mayo 2024) -->
+<polyline fill="none" points="50,90 115,62 180,42 245,68 300,24" stroke="#6C38CC" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<!-- Primary Active Dots with Rings -->
+<circle cx="50" cy="90" fill="#6C38CC" r="3.5"></circle>
+<circle cx="115" cy="62" fill="#6C38CC" r="3.5"></circle>
+<circle cx="180" cy="42" fill="#6C38CC" r="4.5" stroke="#FFFFFF" stroke-width="2"></circle>
+<circle cx="245" cy="68" fill="#6C38CC" r="3.5"></circle>
+<circle cx="300" cy="24" fill="#6C38CC" r="4.5" stroke="#FFFFFF" stroke-width="2"></circle>
+<!-- X-Axis Labels -->
+<text fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle" x="50" y="148">Ene</text>
+<text fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle" x="115" y="148">Feb</text>
+<text fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle" x="180" y="148">Mar</text>
+<text fill="#64748B" font-size="9.5" font-weight="600" text-anchor="middle" x="245" y="148">Abr</text>
+<text fill="#6C38CC" font-size="9.5" font-weight="700" text-anchor="middle" x="300" y="148">May</text>
+</svg>
+</div>
+<!-- Chart Legend Indicator -->
+<div class="flex items-center justify-center gap-6 mt-3 pt-2 border-t border-slate-50">
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-1 bg-brand-600 rounded-full inline-block"></span>
+<span class="text-[11px] font-semibold text-slate-600">Mayo 2024</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-0.5 border-b-2 border-dashed border-slate-400 inline-block"></span>
+<span class="text-[11px] font-semibold text-slate-400">Abril 2024</span>
+</div>
+</div>
+</section>
+<!-- END: EvolutionChartSection -->
+<!-- BEGIN: DistributionChartsSection -->
+<!-- Two side-by-side distribution cards -->
+<section class="grid grid-cols-2 gap-3 mb-4" data-purpose="distribution-donuts">
+<!-- Card 1: Gastos por categoría -->
+<div class="bg-white rounded-2xl p-3 shadow-card border border-slate-100 flex flex-col justify-between">
+<div>
+<h3 class="text-xs font-bold text-slate-800 leading-tight mb-2">Gastos por categoría</h3>
+<!-- Donut Graphic -->
+<div class="relative w-28 h-28 mx-auto my-1 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 100 100">
+<!-- Circumference: 2 * pi * 38 ≈ 238.76 -->
+<!-- Vivienda (35.9%): 85.7 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#6C38CC" stroke-dasharray="85.7 238.8" stroke-dashoffset="0" stroke-width="13"></circle>
+<!-- Alimentación (22.1%): 52.7 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#10B981" stroke-dasharray="52.7 238.8" stroke-dashoffset="-85.7" stroke-width="13"></circle>
+<!-- Transporte (14.5%): 34.6 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#F59E0B" stroke-dasharray="34.6 238.8" stroke-dashoffset="-138.4" stroke-width="13"></circle>
+<!-- Entretenimiento (12.4%): 29.6 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#A855F7" stroke-dasharray="29.6 238.8" stroke-dashoffset="-173.0" stroke-width="13"></circle>
+<!-- Salud (8.3%): 19.8 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#F43F5E" stroke-dasharray="19.8 238.8" stroke-dashoffset="-202.6" stroke-width="13"></circle>
+<!-- Otros (6.8%): 16.4 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#94A3B8" stroke-dasharray="16.4 238.8" stroke-dashoffset="-222.4" stroke-width="13"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-[10px] font-extrabold text-slate-800 leading-none">$1,450.75</span>
+<span class="text-[8px] font-medium text-slate-400 mt-0.5">Total</span>
+</div>
+</div>
+<!-- Category Breakdown List -->
+<div class="space-y-1.5 mt-2">
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Vivienda</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$520</span>
+<span class="text-slate-400 text-[9px]">35%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-emerald shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Alimentación</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$320</span>
+<span class="text-slate-400 text-[9px]">22%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-amber shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Transporte</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$210</span>
+<span class="text-slate-400 text-[9px]">14%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Entreten.</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$180</span>
+<span class="text-slate-400 text-[9px]">12%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Salud</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$120</span>
+<span class="text-slate-400 text-[9px]">8%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Otros</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$100</span>
+<span class="text-slate-400 text-[9px]">7%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Detail Link -->
+<a class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-700" href="#categoria-detalle">
+<span>Ver detalle</span>
+<svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</a>
+</div>
+<!-- Card 2: Gasto por método de pago -->
+<div class="bg-white rounded-2xl p-3 shadow-card border border-slate-100 flex flex-col justify-between">
+<div>
+<h3 class="text-xs font-bold text-slate-800 leading-tight mb-2">Gasto por método</h3>
+<!-- Donut Graphic -->
+<div class="relative w-28 h-28 mx-auto my-1 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90 transform" viewbox="0 0 100 100">
+<!-- Débito (43%): 102.7 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#3B82F6" stroke-dasharray="102.7 238.8" stroke-dashoffset="0" stroke-width="13"></circle>
+<!-- Efectivo (28%): 66.8 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#10B981" stroke-dasharray="66.8 238.8" stroke-dashoffset="-102.7" stroke-width="13"></circle>
+<!-- Tarjeta Crédito (20%): 47.7 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#F59E0B" stroke-dasharray="47.7 238.8" stroke-dashoffset="-169.5" stroke-width="13"></circle>
+<!-- Transferencia (9%): 21.5 -->
+<circle cx="50" cy="50" fill="transparent" r="38" stroke="#8B5CF6" stroke-dasharray="21.5 238.8" stroke-dashoffset="-217.2" stroke-width="13"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-[10px] font-extrabold text-slate-800 leading-none">$1,450.75</span>
+<span class="text-[8px] font-medium text-slate-400 mt-0.5">Total</span>
+</div>
+</div>
+<!-- Payment Breakdown List -->
+<div class="space-y-1.5 mt-2">
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">T. Débito</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$620.50</span>
+<span class="text-slate-400 text-[9px]">43%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-emerald shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Efectivo</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$410.00</span>
+<span class="text-slate-400 text-[9px]">28%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-amber shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">T. Crédito</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$290.25</span>
+<span class="text-slate-400 text-[9px]">20%</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+<span class="text-slate-600 font-medium truncate">Transferencia</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 font-semibold">
+<span class="text-slate-800">$130.00</span>
+<span class="text-slate-400 text-[9px]">9%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Detail Link -->
+<a class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-700" href="#metodo-detalle">
+<span>Ver detalle</span>
+<svg class="w-3 h-3 stroke-current" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</a>
+</div>
+</section>
+<!-- END: DistributionChartsSection -->
+<!-- BEGIN: TopExpensesSection -->
+<section class="bg-white rounded-2xl p-4 shadow-card border border-slate-100" data-purpose="top-expenses-list">
+<!-- Header -->
+<div class="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
+<span class="text-xs font-bold text-slate-900">Top de gastos</span>
+<div class="flex items-center gap-5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+<span>Monto</span>
+<span>% del total</span>
+</div>
+</div>
+<!-- Item 1: Supermercado -->
+<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xs font-bold text-slate-400 w-3">1</span>
+<!-- Icon Bubble -->
+<div class="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-emerald" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="truncate">
+<h4 class="text-xs font-bold text-slate-800 truncate">Supermercado</h4>
+<p class="text-[10px] font-medium text-slate-400 truncate">Walmart</p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-right shrink-0">
+<span class="text-xs font-bold text-slate-900">-$85.40</span>
+<span class="text-[11px] font-bold text-slate-400 w-10 text-right">5.9%</span>
+</div>
+</div>
+<!-- Item 2: Renta -->
+<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xs font-bold text-slate-400 w-3">2</span>
+<!-- Icon Bubble -->
+<div class="w-9 h-9 rounded-full bg-brand-50 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="truncate">
+<h4 class="text-xs font-bold text-slate-800 truncate">Renta</h4>
+<p class="text-[10px] font-medium text-slate-400 truncate">Departamento</p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-right shrink-0">
+<span class="text-xs font-bold text-slate-900">-$520.00</span>
+<span class="text-[11px] font-bold text-slate-400 w-10 text-right">35.9%</span>
+</div>
+</div>
+<!-- Item 3: Gasolina -->
+<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xs font-bold text-slate-400 w-3">3</span>
+<!-- Icon Bubble -->
+<div class="w-9 h-9 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="truncate">
+<h4 class="text-xs font-bold text-slate-800 truncate">Gasolina</h4>
+<p class="text-[10px] font-medium text-slate-400 truncate">Pemex</p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-right shrink-0">
+<span class="text-xs font-bold text-slate-900">-$40.00</span>
+<span class="text-[11px] font-bold text-slate-400 w-10 text-right">2.8%</span>
+</div>
+</div>
+<!-- Item 4: Spotify -->
+<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xs font-bold text-slate-400 w-3">4</span>
+<!-- Icon Bubble -->
+<div class="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="truncate">
+<h4 class="text-xs font-bold text-slate-800 truncate">Spotify</h4>
+<p class="text-[10px] font-medium text-slate-400 truncate">Suscripción</p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-right shrink-0">
+<span class="text-xs font-bold text-slate-900">-$9.99</span>
+<span class="text-[11px] font-bold text-slate-400 w-10 text-right">0.7%</span>
+</div>
+</div>
+<!-- Item 5: Farmacia -->
+<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-xs font-bold text-slate-400 w-3">5</span>
+<!-- Icon Bubble -->
+<div class="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+<svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="truncate">
+<h4 class="text-xs font-bold text-slate-800 truncate">Farmacia</h4>
+<p class="text-[10px] font-medium text-slate-400 truncate">Medicamentos</p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-right shrink-0">
+<span class="text-xs font-bold text-slate-900">-$32.80</span>
+<span class="text-[11px] font-bold text-slate-400 w-10 text-right">2.3%</span>
+</div>
+</div>
+</section>
+<!-- END: TopExpensesSection -->
+</div>
+<!-- BEGIN: BottomNavigationBar -->
+<!-- Fixed Floating iOS Bottom App Bar -->
+<nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-100 z-50 py-2 px-6 flex justify-between items-center max-w-md mx-auto" data-purpose="bottom-navigation">
+<!-- Resumen -->
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition group" href="#resumen">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-semibold">Resumen</span>
+</a>
+<!-- Transacciones -->
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition group" href="#transacciones">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-semibold">Transacciones</span>
+</a>
+<!-- Floating Action Button: Nuevo (+) -->
+<div class="-mt-6 flex flex-col items-center">
+<button aria-label="Añadir nueva transacción" class="w-12 h-12 rounded-full bg-brand-600 text-white shadow-float flex items-center justify-center active:scale-90 hover:bg-brand-700 transition" type="button">
+<svg class="w-6 h-6 stroke-current" fill="none" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<span class="text-[10px] font-semibold text-slate-500 mt-1">Nuevo</span>
+</div>
+<!-- Presupuestos -->
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition group" href="#presupuestos">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-semibold">Presupuestos</span>
+</a>
+<!-- Reportes (ACTIVO) -->
+<a class="flex flex-col items-center gap-1 text-brand-600 font-bold" href="#reportes">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px]">Reportes</span>
+</a>
+</nav>
+<!-- END: BottomNavigationBar -->
+</body></html>
