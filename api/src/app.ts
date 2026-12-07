@@ -7,6 +7,7 @@ import { registerAccounts } from './modules/accounts/routes.js';
 import { registerBootstrap } from './modules/categories/bootstrap.js';
 import { registerCategories } from './modules/categories/routes.js';
 import { registerBudgets } from './modules/budgets/routes.js';
+import { registerReports } from './modules/reports/routes.js';
 import { registerTransactions } from './modules/transactions/routes.js';
 
 export function buildApp(db: Database, jwtOptions: FastifyJWTOptions) {
@@ -41,6 +42,7 @@ export function buildApp(db: Database, jwtOptions: FastifyJWTOptions) {
     await api.register(registerBootstrap, { db });
     await api.register(registerCategories, { db });
     await api.register(registerBudgets, { db });
+    await api.register(registerReports, { db });
     await api.register(registerAccounts, { db });
     await api.register(registerTransactions, { db });
   }, { prefix: '/v1' });
