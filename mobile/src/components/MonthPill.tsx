@@ -13,14 +13,14 @@ export function MonthPill({ label, onPress }: MonthPillProps) {
     <Pressable
       onPress={onPress}
       disabled={onPress === undefined}
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={`Periodo: ${label}`}
       className="flex-row items-center gap-1.5 rounded-pill bg-surface px-3 py-2"
       style={[SOFT_SHADOW, HAIRLINE_BORDER]}
     >
       <Ionicons name="calendar-outline" size={14} color="#2563EB" />
-      <Text className="text-xs font-semibold text-ink">{label}</Text>
-      <Ionicons name="chevron-down" size={12} color="#94A3B8" />
+      <Text className="shrink text-xs font-semibold text-ink">{label}</Text>
+      {onPress && <Ionicons name="chevron-down" size={12} color="#94A3B8" />}
     </Pressable>
   );
 }
