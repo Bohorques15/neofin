@@ -37,6 +37,7 @@ yarn-error.*
 .DS_Store
 *.pem
 
+.env
 # local env files
 .env*.local
 
@@ -49,3 +50,8 @@ yarn-error.*
 .opencode/stitch-key
 
 skills-locks.json
+
+# Local SQLite data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
