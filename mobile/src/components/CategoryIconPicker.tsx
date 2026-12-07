@@ -13,6 +13,22 @@ const OPTIONS = [
   ['grid', 'Otros'],
   ['airplane', 'Viajes'],
   ['restaurant', 'Comida'],
+  ['cafe', 'Café'],
+  ['basket', 'Supermercado'],
+  ['shirt', 'Ropa'],
+  ['school', 'Educación'],
+  ['book', 'Libros'],
+  ['fitness', 'Ejercicio'],
+  ['paw', 'Mascotas'],
+  ['gift', 'Regalos'],
+  ['phone-portrait', 'Telefonía'],
+  ['wifi', 'Internet'],
+  ['bus', 'Transporte público'],
+  ['construct', 'Mantenimiento'],
+  ['card', 'Tarjetas'],
+  ['wallet', 'Ahorro'],
+  ['trending-up', 'Inversiones'],
+  ['heart', 'Donaciones'],
 ] as const satisfies readonly (readonly [IconName, string])[];
 
 export function CategoryIconPicker({ value, onChange }: {
