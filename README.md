@@ -1,46 +1,64 @@
 # NeoFin
 
-NeoFin es una app móvil de finanzas personales en español. Permite registrar gastos e ingresos en dólares estadounidenses, consultar movimientos y explorar presupuestos y reportes con datos de demostración. Los movimientos que agregues se conservan en memoria durante la sesión. Al reiniciar la app se recuperan los datos iniciales.
+NeoFin es una app móvil de finanzas personales en español. Permite registrar ingresos y gastos en USD, administrar cuentas y categorías, definir presupuestos mensuales o quincenales y consultar reportes. Cada usuario tiene su propia cartera. Los datos se conservan en SQLite en el servidor de Fastify.
 
 ## Instalar y ejecutar
 
-Usa Node.js 22 LTS, versión 22.13.0 o posterior de la rama 22, y pnpm 11.19.0. NeoFin usa Expo SDK 57 y React Native 0.86. [Requisitos de Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/)
+Usa Node.js 22 LTS (22.13.0 o posterior de la rama 22) y pnpm 11.19.0. La app usa Expo SDK 57, React Native 0.86 y Expo Router. [Requisitos de Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/)
 
-Si necesitas instalar pnpm, ejecuta `npm install --global pnpm@11.19.0`. Desde la raíz del repositorio, entra en la aplicación e instala sus dependencias.
+Desde la raíz del repositorio:
 
 ```sh
-cd mobile
-pnpm install --frozen-lockfile
+pnpm --dir api install --frozen-lockfile
+pnpm --dir mobile install --frozen-lockfile
 ```
 
-Ejecuta los comandos de Expo y EAS desde `mobile/`. Para la primera ejecución, prepara un destino y ejecuta el comando de su fila. Expo compila la aplicación, la instala y arranca Metro para servir el código JavaScript.
+### Iniciar la API
 
-| Destino | Preparación | Comando |
+Genera un secreto una vez con `openssl rand -hex 32` y guárdalo localmente. Desde `api/`, inicia Fastify con ese valor:
+
+```sh
+JWT_SECRET='PEGA_AQUÍ_TU_SECRETO' pnpm dev
+```
+
+Usa el mismo secreto entre reinicios para conservar las sesiones vigentes. La API escucha en el puerto 3000 y aplica las migraciones al arrancar. El archivo predeterminado es `api/neofin.sqlite` cuando ejecutas el comando desde `api/`. Puedes definir `SQLITE_PATH` para elegir otra ubicación. En un despliegue, usa un volumen persistente.
+
+Comprueba que la API responde con `curl http://127.0.0.1:3000/health`. Debe devolver `{"ok":true}`.
+
+### Iniciar Expo
+
+Copia [mobile/.env.example](mobile/.env.example) a `mobile/.env` y ajusta `EXPO_PUBLIC_API_URL` a tu destino:
+
+| Destino | URL de la API | Preparación |
 | --- | --- | --- |
-| Android | Configura Android Studio, el SDK de Android 36 y el JDK. Inicia un emulador o conecta un dispositivo con depuración USB. | `pnpm run android` |
-| iOS | En macOS, instala Xcode 26.4 o posterior, CocoaPods y un simulador de iOS 16.4 o posterior. | `pnpm run ios` |
+| Simulador de iOS | `http://127.0.0.1:3000` | Instala Xcode 26.4 o posterior, CocoaPods y un simulador de iOS 16.4 o posterior. |
+| Emulador de Android | `http://10.0.2.2:3000` | Configura Android Studio, el SDK de Android 36 y el JDK. |
+| Teléfono físico | `http://IP_LOCAL_DEL_MAC:3000` | Conecta el teléfono y el Mac a la misma red e inicia Fastify con `HOST=0.0.0.0`. |
 
-En sesiones posteriores, ejecuta `pnpm start` para iniciar Metro y abre la app de desarrollo ya instalada. Vuelve a compilar si cambian dependencias o configuración nativas. El script `pnpm run web` está definido, pero el proyecto no declara `react-dom` ni `react-native-web`. La instalación descrita aquí cubre Android e iOS.
+Desde `mobile/`, ejecuta `pnpm run ios` o `pnpm run android` para compilar e instalar la app. En sesiones posteriores, ejecuta `pnpm start` y abre la app instalada. Reinicia Metro si cambias `mobile/.env` y vuelve a compilar si cambias dependencias o configuración nativas. Ejecuta EAS también desde `mobile/`.
 
-Si moviste una instalación existente y Xcode indica que falta `React-VFS.yaml` en la ubicación anterior, regenera las rutas de CocoaPods. Desde `mobile/`, ejecuta `pod install --project-directory=ios` y vuelve a ejecutar `pnpm run ios`.
+## Probar el flujo principal
 
-## Registrar el primer gasto
+1. Crea una cuenta de usuario e inicia sesión. La primera apertura inicializa la cartera y su catálogo de categorías.
+2. En **Cuentas**, agrega una cuenta financiera. Desde **+**, registra un gasto con un concepto, importe y método de pago.
+3. Busca el movimiento en **Transacciones** y comprueba el concepto, el importe negativo y el saldo. Cierra y vuelve a abrir la app para comprobar que el movimiento sigue disponible.
+4. Crea un período y asigna un límite a una categoría en **Presupuestos**. Comprueba que los movimientos del período se reflejan en el gasto y que **Reportes** muestra los totales y desgloses del mes.
 
-1. En **Resumen**, toca el botón central **+**. El formulario se abre en modo gasto.
-2. Introduce **85.50** en **Monto a pagar** y **Café de prueba** en **Concepto o fuente**. Puedes elegir categoría y método de pago.
-3. Toca **Guardar gasto** para volver. Abre **Transacciones**, selecciona **Gastos** y escribe **Café de prueba** en el buscador. Comprueba que aparece el movimiento con el importe negativo.
-4. En **Presupuestos**, consulta los límites por categoría y el cumplimiento por periodo. En **Reportes**, explora los gráficos de gasto por categoría y método de pago. Estas vistas incluyen series de demostración.
+La API emite JWT de un día. Expo conserva el token en SecureStore en Android e iOS. El flujo de guardado se probó en dispositivo. La recuperación de contraseña queda pendiente.
 
 ## Orientarse en el proyecto
 
-La aplicación móvil mantiene su propio paquete y lockfile en [mobile/](mobile/). La futura carpeta hermana `api/` alojará el backend de almacenamiento.
-
 | Ubicación | Contenido |
 | --- | --- |
-| [mobile/app/](mobile/app/) | Rutas de Expo Router, pestañas y formulario de nueva transacción. |
-| [mobile/src/components/](mobile/src/components/) | Contenedores de pantalla, controles, filas y gráficos compartidos. |
-| [mobile/src/store/](mobile/src/store/) y [mobile/src/data/](mobile/src/data/) | Estado de sesión con Zustand y datos iniciales. |
-| [mobile/src/lib/](mobile/src/lib/) | Formato de moneda y fechas, tipos de iconos y utilidades de estilo. |
-| [mobile/design-reference/](mobile/design-reference/) | Referencias visuales por pantalla. |
+| [api/src/](api/src/) y [api/migrations/](api/migrations/) | Fastify, autenticación JWT, módulos por recurso y migraciones SQLite. |
+| [mobile/app/](mobile/app/) y [mobile/src/components/](mobile/src/components/) | Rutas de Expo Router y componentes compartidos. |
+| [mobile/src/lib/](mobile/src/lib/) y [mobile/src/store/](mobile/src/store/) | Cliente HTTP, consultas con TanStack Query y estado de interfaz con Zustand. |
+| [DESIGN.md](DESIGN.md) y [referencias visuales](mobile/design-reference/) | Criterios de diseño y revisión en dispositivo. |
 
-Para diseñar o modificar una pantalla, consulta la [guía de diseño de NeoFin](DESIGN.md).
+## Comprobaciones
+
+Ejecuta `pnpm exec tsc --noEmit` en cada paquete. Para probar registro, inicio de sesión, aislamiento de carteras y operaciones financieras con SQLite en memoria, ejecuta desde `api/`:
+
+```sh
+node --import tsx --test test/sqlite.test.mjs
+```
