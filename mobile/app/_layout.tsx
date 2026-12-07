@@ -39,6 +39,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="cuentas" />
             <Stack.Screen name="categorias" />
+            <Stack.Screen name="iniciar-transaccion" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
             <Stack.Screen name="nueva-transaccion" options={{ presentation: 'modal' }} />
           </Stack.Protected>
         </Stack>

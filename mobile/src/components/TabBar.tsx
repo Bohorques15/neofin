@@ -103,7 +103,7 @@ export function TabBar({ state, descriptors, navigation, insets }: BottomTabBarP
       {/* FAB, centered on the bar top edge */}
       <View pointerEvents="box-none" style={styles.fabRow}>
         <Pressable
-          onPress={() => router.push('/nueva-transaccion')}
+          onPress={() => router.push('/iniciar-transaccion')}
           accessibilityRole="button"
           accessibilityLabel="Nueva transacción"
           className="items-center justify-center rounded-pill bg-secondary"
