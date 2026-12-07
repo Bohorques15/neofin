@@ -4,6 +4,8 @@ import fastifyJwt, { type FastifyJWTOptions } from '@fastify/jwt';
 import Fastify from 'fastify';
 import type { Database } from './db/database.js';
 import { registerAccounts } from './modules/accounts/routes.js';
+import { registerBootstrap } from './modules/categories/bootstrap.js';
+import { registerCategories } from './modules/categories/routes.js';
 
 export function buildApp(db: Database, jwtOptions: FastifyJWTOptions) {
   const app = Fastify({ logger: true });
@@ -34,6 +36,8 @@ export function buildApp(db: Database, jwtOptions: FastifyJWTOptions) {
       request.log.error(error);
       return reply.code(500).send({ message: 'No se pudo completar la operación.' });
     });
+    await api.register(registerBootstrap, { db });
+    await api.register(registerCategories, { db });
     await api.register(registerAccounts, { db });
   }, { prefix: '/v1' });
   return app;
