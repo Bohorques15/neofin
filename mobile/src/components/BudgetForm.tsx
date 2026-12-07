@@ -20,17 +20,19 @@ export function BudgetForm({ category, onClose }: { category: boolean; onClose: 
   const existing = category ? findCategoryByName(state.categories, name) : undefined;
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
-  function save() {
+  async function save() {
     const limit = parseMoney(amount);
     if (!(limit > 0) || (category && !name.trim())) {
       setError('Completa los campos e introduce un límite mayor que cero.');
       return;
     }
-    const message = category
-      ? state.addCategory(name, limit, icon)
-      : state.addPeriod(month, interval, limit);
-    if (message) setError(message);
-    else onClose();
+    try {
+      if (category) await state.addCategory(name, limit, icon);
+      else await state.addPeriod(month, interval, limit);
+      onClose();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'No se pudo guardar el presupuesto.');
+    }
   }
   function moveMonth(offset: number) {
     setMonth((current) => new Date(current.getFullYear(), current.getMonth() + offset, 1));
@@ -42,11 +44,11 @@ export function BudgetForm({ category, onClose }: { category: boolean; onClose: 
     >
       {category ? (
         <>
-          <Text className="text-ink-secondary">{period.label}</Text>
+          <Text className="text-ink-secondary">{period?.label}</Text>
           <Field label="Nombre de la categoría" value={name} onChange={setName} />
           <View className="flex-row flex-wrap gap-2">
             {state.categories
-              .filter((item) => !period.allocations.some((row) => row.categoryId === item.id))
+              .filter((item) => !period?.allocations.some((row) => row.categoryId === item.id))
               .map((item) => (
                 <Pressable
                   key={item.id}

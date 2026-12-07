@@ -17,11 +17,9 @@ import { formatUSD, formatSignedUSD } from '../../src/lib/format';
 import {
   BUDGET_VIEWS,
   useBudgetsStore,
-  summarizePeriod,
   useSelectedBudget,
   type BudgetView,
 } from '../../src/store/budgets';
-import { useTransactionsStore } from '../../src/store/transactions';
 import { BudgetForm } from '../../src/components/BudgetForm';
 
 const VIEW_OPTIONS = [
@@ -42,19 +40,22 @@ const SAVINGS_GREEN = '#10B981';
 /** Global radial gauge card mirrored from presupuesto-categorias.html. */
 function GlobalBudgetCard() {
   const summary = useSelectedBudget();
+  const setView = useBudgetsStore((state) => state.setView);
   return (
     <Card className="gap-4">
-      <View className="flex-row items-center justify-between">
+      <View className="gap-2">
         <View className="flex-col">
           <Text className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
             Periodo seleccionado
           </Text>
           <Text className="text-[15px] font-bold text-ink">Presupuesto Global</Text>
         </View>
-        <MonthPill
-          label={summary.monthLabel}
-          onPress={() => useBudgetsStore.getState().setView('periodos')}
-        />
+        <View className="max-w-full self-start">
+          <MonthPill
+            label={summary.monthLabel}
+            onPress={() => setView('periodos')}
+          />
+        </View>
       </View>
       <View className="flex-row items-center gap-4">
         <DonutChart
@@ -89,8 +90,7 @@ function GlobalBudgetCard() {
 }
 
 export default function PresupuestosScreen() {
-  const { view, setView, periods, selectPeriod, categories, selectedId } = useBudgetsStore();
-  const transactions = useTransactionsStore((state) => state.transactions);
+  const { view, setView, periods, selectPeriod, categories, selectedId, isLoading, isError, retry } = useBudgetsStore();
   const { budgets } = useSelectedBudget();
   const topBudgets = [...budgets].sort((a, b) => b.spent - a.spent).slice(0, 3);
   const { width, fontScale } = useWindowDimensions();
@@ -99,11 +99,7 @@ export default function PresupuestosScreen() {
   const [group, setGroup] = useState('mes');
   const [sorted, setSorted] = useState(false);
   const history = [...periods]
-    .sort((a, b) => b.start - a.start)
-    .map((period) => ({
-      ...period,
-      ...summarizePeriod(period, transactions),
-    }));
+    .sort((a, b) => b.start - a.start);
 
   const chartGroups = new Map<string, { label: string; spent: number; limit: number }>();
   for (const period of history) {
@@ -155,6 +151,8 @@ export default function PresupuestosScreen() {
           </Pressable>
         }
       />
+      {isLoading && <Text>Cargando presupuestos…</Text>}
+      {isError && <Text onPress={() => void retry()}>No se pudieron cargar los presupuestos. Reintentar</Text>}
       <SegmentedControl
         options={VIEW_OPTIONS}
         value={view}
@@ -180,7 +178,8 @@ export default function PresupuestosScreen() {
               <Text className="text-ink-secondary">Agrega una categoría para ver su avance.</Text>
             )}
             {topBudgets.map((budget, index) => {
-              const category = categories.find((item) => item.id === budget.categoryId)!;
+              const category = categories.find((item) => item.id === budget.categoryId);
+              if (!category) return null;
               return (
                 <View
                   key={budget.categoryId}
@@ -229,7 +228,8 @@ export default function PresupuestosScreen() {
             </Pressable>
           </View>
           {listedBudgets.map((budget) => {
-            const category = categories.find((item) => item.id === budget.categoryId)!;
+            const category = categories.find((item) => item.id === budget.categoryId);
+              if (!category) return null;
             return (
               <Card key={budget.categoryId} className="mb-3 flex-row items-center gap-3">
                 <IconBadge icon={category.icon} color={category.color} />
@@ -248,7 +248,7 @@ export default function PresupuestosScreen() {
           })}
           <Pressable
             accessibilityRole="button"
-            onPress={() => setForm('category')}
+            onPress={() => setForm(selectedId ? 'category' : 'period')}
             accessibilityLabel="Crear nueva categoría de presupuesto"
             className="mt-1 flex-row items-center justify-center gap-2 rounded-card bg-canvas py-4"
             style={HAIRLINE_BORDER}
