@@ -1,12 +1,13 @@
-// Transactions store. Seeds from the mock; no persistence, no network.
+// Transaction queries and session-local filters.
 import { create } from 'zustand';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../lib/api';
 import {
-  TRANSACTIONS,
   TRANSACTION_KINDS,
   type CategoryId,
   type Transaction,
   type TransactionKind,
-} from '../data/mock';
+} from '../data/models';
 import { formatTimestampLabel } from '../lib/format';
 import type { IconName } from '../lib/icons';
 
@@ -22,9 +23,11 @@ export interface Account {
   id: string;
   name: string;
   openingBalance: number;
+  balance?: number;
 }
 
 export function accountBalance(account: Account, transactions: readonly Transaction[]) {
+  if (account.balance !== undefined) return account.balance;
   return (
     transactions.reduce(
       (balance, transaction) =>
@@ -35,11 +38,12 @@ export function accountBalance(account: Account, transactions: readonly Transact
 }
 
 export interface NewTransactionInput {
+  operationId: string;
   accountId: string;
   notes?: string;
   incomeCategory?: string;
   name: string;
-  subtitle: string;
+  paymentMethod: PaymentMethod;
   /** Absolute amount; the sign is derived from `kind`. */
   amount: number;
   kind: TransactionKind;
@@ -60,7 +64,12 @@ export interface TransactionTotals {
 
 export interface TransactionsState {
   accounts: Account[];
-  addAccount: (name: string, openingBalance: number) => void;
+  addAccount: (name: string, openingBalance: number) => Promise<void>;
+  accountsStatus: 'pending' | 'error' | 'success';
+  retryAccounts: () => void;
+  updateAccount: (id: string, name: string, openingBalance: number) => Promise<void>;
+  deleteAccount: (id: string) => Promise<void>;
+  deleteTransaction: (id: string) => Promise<void>;
   transactions: Transaction[];
   filterTab: FilterTab;
   search: string;
@@ -68,35 +77,38 @@ export interface TransactionsState {
   setFilterTab: (filterTab: FilterTab) => void;
   setSearch: (search: string) => void;
   setCategoryFilter: (categoryFilter: CategoryId | null) => void;
-  addTransaction: (input: NewTransactionInput) => void;
+  addTransaction: (input: NewTransactionInput, id?: string) => Promise<void>;
 }
 
-let idCounter = 0;
+export const PAYMENT_METHODS = {
+  efectivo: 'Efectivo',
+  debito: 'Tarjeta de débito',
+  credito: 'Tarjeta de crédito',
+  transferencia: 'Transferencia',
+};
+export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 
-function generateTransactionId(): string {
-  idCounter += 1;
-  return `tx-new-${Date.now().toString(36)}-${idCounter}`;
-}
+type Movement = Pick<Transaction, 'id' | 'accountId' | 'categoryId' | 'name' | 'kind' | 'notes' | 'incomeCategory'> & {
+  amountCents: number;
+  occurredAt: string;
+  paymentMethod: PaymentMethod;
+};
 
-function buildTransaction(input: NewTransactionInput): Transaction {
-  const date = input.scheduledAt ?? new Date();
-  const magnitude = Math.abs(input.amount);
-  const isExpense = input.kind === TRANSACTION_KINDS.EXPENSE;
-  return {
-    id: generateTransactionId(),
-    name: input.name,
-    subtitle: input.subtitle,
-    amount: isExpense ? -magnitude : magnitude,
-    kind: input.kind,
-    dateLabel: formatTimestampLabel(date),
-    occurredAt: date.getTime(),
-    accountId: input.accountId,
-    notes: input.notes?.trim(),
-    incomeCategory: input.incomeCategory,
-    categoryId: isExpense ? input.categoryId : null,
-    icon: input.icon ?? (isExpense ? 'grid' : 'cash-outline'),
-    color: input.color ?? (isExpense ? '#94A3B8' : '#2563EB'),
-  };
+async function loadMovements() {
+  const movements: Transaction[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const page = await api<Movement[]>(`/transactions?limit=100&offset=${offset}`);
+    movements.push(...page.map((row): Transaction => ({
+      ...row,
+      amount: row.amountCents / 100,
+      occurredAt: Date.parse(row.occurredAt),
+      dateLabel: formatTimestampLabel(new Date(row.occurredAt)),
+      subtitle: PAYMENT_METHODS[row.paymentMethod],
+      icon: row.kind === 'gasto' ? 'grid' : 'cash-outline',
+      color: row.kind === 'gasto' ? '#94A3B8' : '#2563EB',
+    })));
+    if (page.length < 100) return movements;
+  }
 }
 
 /** Strips accents and lowercases so "súper" matches "super". */
@@ -108,31 +120,62 @@ function normalizeText(value: string): string {
     .trim();
 }
 
-export const useTransactionsStore = create<TransactionsState>()((set) => ({
-  accounts: [{ id: 'bbva', name: 'Cuenta Nómina BBVA', openingBalance: 18450 }],
-  addAccount: (name, openingBalance) =>
-    set((state) => ({
-      accounts: [
-        ...state.accounts,
-        { id: `account-${state.accounts.length + 1}`, name: name.trim(), openingBalance },
-      ],
-    })),
-  transactions: [...TRANSACTIONS],
+type Filters = Pick<TransactionsState,
+  'filterTab' | 'search' | 'categoryFilter' | 'setFilterTab' | 'setSearch' | 'setCategoryFilter'>;
+const useFilters = create<Filters>((set) => ({
   filterTab: FILTER_TABS.ALL,
   search: '',
   categoryFilter: null,
   setFilterTab: (filterTab) => set({ filterTab }),
   setSearch: (search) => set({ search }),
   setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
-  addTransaction: (input) =>
-    set((state) => ({
-      transactions: [buildTransaction(input), ...state.transactions],
-    })),
 }));
 
-// ---------------------------------------------------------------------------
-// Selectors (plain exported functions, zustand v5 style)
-// ---------------------------------------------------------------------------
+const emptyAccounts: Account[] = [];
+const emptyTransactions: Transaction[] = [];
+
+export function useTransactionsStore(): TransactionsState;
+export function useTransactionsStore<T>(select: (state: TransactionsState) => T): T;
+export function useTransactionsStore<T>(select?: (state: TransactionsState) => T) {
+  const client = useQueryClient();
+  const filters = useFilters();
+  const transactions = useQuery({ queryKey: ['transactions'], queryFn: loadMovements });
+  const accounts = useQuery({
+    queryKey: ['accounts'],
+    queryFn: async () => (await api<{ id: string; name: string; openingCents: number; balanceCents: number }[]>('/accounts'))
+      .map(({ id, name, openingCents, balanceCents }) => ({ id, name, openingBalance: openingCents / 100, balance: balanceCents / 100 })),
+  });
+  const refresh = () => Promise.all(['transactions', 'accounts', 'budgets', 'reports'].map((key) =>
+    client.invalidateQueries({ queryKey: [key] })));
+  const state: TransactionsState = {
+    ...filters,
+    accounts: accounts.data ?? emptyAccounts,
+    transactions: transactions.data ?? emptyTransactions,
+    accountsStatus: accounts.status,
+    retryAccounts: () => { void accounts.refetch(); },
+    updateAccount: async (id, name, openingBalance) => {
+      await api('/accounts/' + id, 'PUT', { name, openingCents: Math.round(openingBalance * 100) });
+      await refresh();
+    },
+    deleteAccount: async (id) => {
+      await api('/accounts/' + id, 'DELETE');
+      await refresh();
+    },
+    deleteTransaction: async (id) => {
+      await api('/transactions/' + id, 'DELETE');
+      await refresh();
+    },
+    addAccount: async (name, openingBalance) => {
+      await api('/accounts', 'POST', { name, openingCents: Math.round(openingBalance * 100) });
+      await refresh();
+    },
+    addTransaction: async ({ amount, scheduledAt, icon, color, operationId, ...input }, id) => {
+      await api(id ? '/transactions/' + id : '/transactions', id ? 'PUT' : 'POST', { ...input, ...(id ? {} : { operationId }), amountCents: Math.round(amount * 100), occurredAt: (scheduledAt ?? new Date()).toISOString() });
+      await refresh();
+    },
+  };
+  return select ? select(state) : state;
+}
 
 /**
  * Filter inputs accepted by selectVisibleTransactions. Components subscribe

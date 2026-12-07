@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Alert, Animated, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { randomUUID } from 'expo-crypto';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -21,14 +22,14 @@ import { withAlpha } from '../src/lib/color';
 import { parseMoney, formatDayLabel, formatUSD, formatUSDWhole, formatTimeLabel } from '../src/lib/format';
 import type { IconName } from '../src/lib/icons';
 import {
-  CATEGORY_IDS,
   TRANSACTION_KINDS,
   type CategoryId,
   type TransactionKind,
-} from '../src/data/mock';
-import { FormSheet, Field } from '../src/components/FormSheet';
-import { useBudgetsStore } from '../src/store/budgets';
-import { accountBalance, useTransactionsStore } from '../src/store/transactions';
+  type Transaction,
+} from '../src/data/models';
+import { Action, FormSheet, Field } from '../src/components/FormSheet';
+import { useCategories } from '../src/lib/categories';
+import { accountBalance, PAYMENT_METHODS, useTransactionsStore, type PaymentMethod, type TransactionsState } from '../src/store/transactions';
 
 const KIND_OPTIONS = [
   { value: TRANSACTION_KINDS.EXPENSE, label: 'Gasto' },
@@ -76,8 +77,9 @@ interface MethodTile {
 
 const METHOD_TILES: ReadonlyArray<MethodTile> = [
   { id: 'efectivo', label: 'Efectivo', icon: 'cash-outline' },
-  { id: 'tarjeta', label: 'Tarjeta', icon: 'card-outline' },
-  { id: 'cheque', label: 'Cheque', icon: 'document-text-outline' },
+  { id: 'debito', label: 'Débito', icon: 'card-outline' },
+  { id: 'credito', label: 'Crédito', icon: 'card-outline' },
+  { id: 'transferencia', label: 'Transferencia', icon: 'swap-horizontal' },
 ];
 
 function sanitizeAmountText(raw: string): string {
@@ -243,31 +245,49 @@ function FieldLabel({ children }: { children: string }) {
 }
 
 export default function NuevaTransaccionScreen() {
-  const addTransaction = useTransactionsStore((state) => state.addTransaction);
+  const { editId } = useLocalSearchParams<{ editId?: string }>();
+  const store = useTransactionsStore();
+  const original = store.transactions.find((item) => item.id === editId);
+  if (editId && !original) {
+    return <FormSheet title="Transacción no disponible" onClose={() => router.back()}>
+      <Action label="Volver" onPress={() => router.back()} />
+    </FormSheet>;
+  }
+  return <TransactionForm key={editId ?? 'new'} original={original} store={store} />;
+}
 
-  const categories = useBudgetsStore(state => state.categories);
-  const accounts = useTransactionsStore(state => state.accounts);
-  const transactions = useTransactionsStore(state => state.transactions);
-  const [accountId, setAccountId] = useState(accounts[0].id);
-  const account = accounts.find(item => item.id === accountId)!;
+function TransactionForm({ original, store }: {
+  original?: Transaction;
+  store: TransactionsState;
+}) {
+  const { accounts, transactions, addTransaction } = store;
+
+  const { data: categories = [] } = useCategories();
+  const [accountId, setAccountId] = useState(original?.accountId ?? '');
+  const account = accounts.find(item => item.id === accountId) ?? accounts[0];
   const [choosingAccount, setChoosingAccount] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [kind, setKind] = useState<TransactionKind>(TRANSACTION_KINDS.EXPENSE);
-  const [amountText, setAmountText] = useState('');
-  const [concept, setConcept] = useState('');
-  const [categoryId, setCategoryId] = useState<CategoryId | null>(null);
-  const [incomeSourceId, setIncomeSourceId] = useState(INCOME_SOURCES[0].id);
-  const [method, setMethod] = useState<string | null>(null);
+  const [notes, setNotes] = useState(original?.notes ?? '');
+  const [kind, setKind] = useState<TransactionKind>(original?.kind ?? TRANSACTION_KINDS.EXPENSE);
+  const [amountText, setAmountText] = useState(original ? stringifyAmount(Math.abs(original.amount)) : '');
+  const [concept, setConcept] = useState(original?.name ?? '');
+  const [categoryId, setCategoryId] = useState<CategoryId | null>(original?.categoryId ?? null);
+  const [incomeSourceId, setIncomeSourceId] = useState(INCOME_SOURCES.find((source) => source.label === original?.incomeCategory)?.id ?? (original?.kind === 'ingreso' ? 'original' : INCOME_SOURCES[0].id));
+  const [method, setMethod] = useState<PaymentMethod | null>(() => (Object.keys(PAYMENT_METHODS) as PaymentMethod[]).find((key) => PAYMENT_METHODS[key] === original?.subtitle) ?? null);
+  const operationId = useRef<string | null>(null);
+  const saving = useRef(false);
   const [showAmountError, setShowAmountError] = useState(false);
-  const [scheduledAt, setScheduledAt] = useState<Date>(() => new Date());
+  const [scheduledAt, setScheduledAt] = useState<Date>(() => original ? new Date(original.occurredAt) : new Date());
   const [picker, setPicker] = useState<{ mode: PickerMode } | null>(null);
 
   const isExpense = kind === TRANSACTION_KINDS.EXPENSE;
   const kindColor = isExpense ? EXPENSE_COLOR : INCOME_COLOR;
 
   const selectedCategory = categories.find(item => item.id === categoryId);
-  const selectedSource =
-    INCOME_SOURCES.find((source) => source.id === incomeSourceId) ?? INCOME_SOURCES[0];
+  const saveLabel = original ? 'Guardar cambios' : isExpense ? 'Guardar gasto' : 'Guardar ingreso';
+  const incomeSources = original?.incomeCategory && !INCOME_SOURCES.some((source) => source.label === original.incomeCategory)
+    ? [...INCOME_SOURCES, { ...INCOME_SOURCES[0], id: 'original', label: original.incomeCategory }]
+    : INCOME_SOURCES;
+  const selectedSource = incomeSources.find((source) => source.id === incomeSourceId) ?? incomeSources[0];
 
   // Quick chips SET the amount absolutely, mirroring setAmount() in the ref.
   const applyPreset = (presetAmount: number) => {
@@ -286,31 +306,48 @@ export default function NuevaTransaccionScreen() {
     setScheduledAt(new Date());
   };
 
-  const handleSave = (goBack: boolean) => {
+  const handleSave = async (goBack: boolean) => {
+    if (saving.current || !account) return;
     const amount = parseMoney(amountText);
     if (!(amount > 0)) {
       setShowAmountError(true);
       return;
     }
-    const others = categories.find((item) => item.id === CATEGORY_IDS.OTHERS)!;
-    addTransaction({
+    const others = categories.find((item) => item.name === 'Otros y ocio');
+    saving.current = true;
+    operationId.current ??= randomUUID();
+    try {
+      await addTransaction({
+        operationId: operationId.current,
       name:
         concept.trim() ||
         (isExpense ? (selectedCategory?.name ?? 'Gasto sin concepto') : selectedSource.label),
-      subtitle: method ?? (isExpense ? 'Efectivo' : 'Transferencia SPEI'),
+      paymentMethod: method ?? (isExpense ? 'efectivo' : 'transferencia'),
       amount,
       kind,
-      categoryId: isExpense ? (categoryId ?? CATEGORY_IDS.OTHERS) : null,
-      icon: isExpense ? (selectedCategory?.icon ?? others.icon) : selectedSource.icon,
-      color: isExpense ? (selectedCategory?.color ?? others.color) : selectedSource.color,
-      scheduledAt, accountId, notes, incomeCategory: isExpense ? undefined : selectedSource.label,
-    });
+      categoryId: isExpense ? (categoryId ?? (original ? null : others?.id ?? null)) : null,
+      scheduledAt, accountId: account.id, notes, incomeCategory: isExpense ? undefined : incomeSourceId === 'original' ? original?.incomeCategory ?? undefined : selectedSource.label,
+      }, original?.id);
+      operationId.current = null;
+    } catch {
+      Alert.alert('No se pudo guardar', 'Comprueba tu conexión y vuelve a intentarlo.');
+      return;
+    } finally {
+      saving.current = false;
+    }
     if (goBack) {
       router.back();
     } else {
       resetForm();
     }
   };
+
+  if (!account) return (
+    <View className="flex-1 justify-center gap-4 bg-canvas p-6">
+      <Text className="text-ink">No hay una cuenta disponible para esta transacción.</Text>
+      <Action label="Volver" onPress={() => router.back()} />
+    </View>
+  );
 
   return (
     <View className="flex-1 bg-canvas">
@@ -331,7 +368,7 @@ export default function NuevaTransaccionScreen() {
               >
                 <Ionicons name="chevron-back" size={22} color="#251E54" />
               </Pressable>
-              <Text className="text-xl font-bold text-ink">Nueva Transacción</Text>
+              <Text className="text-xl font-bold text-ink">{original ? 'Editar transacción' : 'Nueva transacción'}</Text>
             </View>
             <View
               className="h-10 w-10 items-center justify-center rounded-pill bg-surface"
@@ -430,6 +467,7 @@ export default function NuevaTransaccionScreen() {
               <Card className="flex-row items-center px-4 py-1">
                 <TextInput
                   className="flex-1 py-3 text-[13px] text-ink"
+                  style={{ textAlign: concept ? 'left' : 'center' }}
                   value={concept}
                   onChangeText={setConcept}
                   placeholder="Ej. Pago Nómina Quincenal, Proyecto UI freelance"
@@ -529,7 +567,7 @@ export default function NuevaTransaccionScreen() {
                         </Pressable>
                       );
                     })
-                  : INCOME_SOURCES.map((source) => {
+                  : incomeSources.map((source) => {
                       const selected = incomeSourceId === source.id;
                       return (
                         <Pressable
@@ -596,11 +634,11 @@ export default function NuevaTransaccionScreen() {
               <FieldLabel>Método de pago</FieldLabel>
               <View className="flex-row gap-2">
                 {METHOD_TILES.map((tile) => {
-                  const selected = method === tile.label;
+                  const selected = method === tile.id;
                   return (
                     <Pressable
                       key={tile.id}
-                      onPress={() => setMethod(selected ? null : tile.label)}
+                      onPress={() => setMethod(selected ? null : tile.id as PaymentMethod)}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
                       accessibilityLabel={tile.label}
@@ -641,15 +679,15 @@ export default function NuevaTransaccionScreen() {
               <Pressable
                 onPress={() => handleSave(true)}
                 accessibilityRole="button"
-                accessibilityLabel={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
+                accessibilityLabel={saveLabel}
                 className="flex-row items-center justify-center gap-2 rounded-input bg-primary py-3.5"
               >
                 <Ionicons name="checkmark-circle" size={19} color="#78ECC9" />
                 <Text className="text-[15px] font-bold text-white">
-                  {isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
+                  {saveLabel}
                 </Text>
               </Pressable>
-              <Pressable
+              {!original && <Pressable
                 onPress={() => handleSave(false)}
                 accessibilityRole="button"
                 accessibilityLabel="Guardar y agregar otro"
@@ -660,7 +698,7 @@ export default function NuevaTransaccionScreen() {
                 <Text className="text-[15px] font-semibold text-ink">
                   Guardar y agregar otro
                 </Text>
-              </Pressable>
+              </Pressable>}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
