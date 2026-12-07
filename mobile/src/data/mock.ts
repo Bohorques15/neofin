@@ -21,7 +21,8 @@ export const CATEGORY_IDS = {
   OTHERS: 'otros',
 } as const;
 
-export type CategoryId = (typeof CATEGORY_IDS)[keyof typeof CATEGORY_IDS] | `custom-${number}`;
+export type { CategoryId } from './models';
+import type { CategoryId } from './models';
 
 export interface Category {
   id: CategoryId;
