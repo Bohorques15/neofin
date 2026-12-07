@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, TextInput, View } from 'uniwind/components';
 import { Card } from '../../src/components/Card';
@@ -11,7 +12,7 @@ import { TransactionRow } from '../../src/components/TransactionRow';
 import { HAIRLINE_BORDER, SOFT_SHADOW } from '../../src/components/tokens';
 import { withAlpha } from '../../src/lib/color';
 import { formatSignedUSD, formatDayLabel } from '../../src/lib/format';
-import { CURRENT_PERIOD_LABEL, type CategoryId, type Transaction } from '../../src/data/mock';
+import { type CategoryId, type Transaction } from '../../src/data/models';
 import {
   computeTotals,
   FILTER_TABS,
@@ -20,8 +21,8 @@ import {
   type FilterTab,
 } from '../../src/store/transactions';
 
-import { FormSheet } from '../../src/components/FormSheet';
-import { useBudgetsStore } from '../../src/store/budgets';
+import { Action, FormSheet } from '../../src/components/FormSheet';
+import { useCategories } from '../../src/lib/categories';
 
 interface DayGroup {
   key: string;
@@ -60,13 +61,27 @@ export default function TransaccionesScreen() {
   const setSearch = useTransactionsStore((state) => state.setSearch);
   const setCategoryFilter = useTransactionsStore((state) => state.setCategoryFilter);
 
-  const categories = useBudgetsStore((state) => state.categories);
+  const { data: categories = [] } = useCategories();
   const accounts = useTransactionsStore((state) => state.accounts);
   const categoryPills = categories.map((category) => ({
     id: category.id,
     label: category.name,
     color: category.color,
   }));
+  const deleteTransaction = useTransactionsStore((state) => state.deleteTransaction);
+  const [deleting, setDeleting] = useState(false);
+  async function remove(transaction: Transaction) {
+    setDeleting(true);
+    try {
+      await deleteTransaction(transaction.id);
+      setDetail(null);
+    } catch {
+      Alert.alert('No se pudo eliminar la transacción', 'Inténtalo de nuevo.');
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const [detail, setDetail] = useState<Transaction | null>(null);
   const [showSearch, setShowSearch] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
@@ -97,12 +112,6 @@ export default function TransaccionesScreen() {
         label: 'Buscar transacciones',
         onPress: () => setShowSearch((current) => !current),
       },
-      {
-        id: 'profile',
-        icon: 'person-circle-outline' as const,
-        label: 'Perfil',
-        onPress: () => {},
-      },
     ],
     [],
   );
@@ -111,7 +120,6 @@ export default function TransaccionesScreen() {
     <ScreenContainer>
       <ScreenHeader
         title="Transacciones"
-        monthLabel={CURRENT_PERIOD_LABEL}
         actions={headerActions}
       />
 
@@ -249,7 +257,7 @@ export default function TransaccionesScreen() {
         </View>
       ))}
       {detail && (
-        <FormSheet title="Detalle de la transacción" onClose={() => setDetail(null)}>
+        <FormSheet title="Detalle de la transacción" onClose={() => { if (!deleting) setDetail(null); }}>
           <Text className="text-xl font-bold text-ink">{detail.name}</Text>
           <Text
             className={
@@ -279,6 +287,18 @@ export default function TransaccionesScreen() {
               </View>
             ) : null,
           )}
+          {!deleting && <>
+            <Action label="Editar" icon="pencil-outline" onPress={() => {
+              setDetail(null);
+              router.push({ pathname: '/nueva-transaccion', params: { editId: detail.id } });
+            }} />
+            <Action label="Eliminar" icon="trash-outline" destructive onPress={() => {
+              Alert.alert('¿Eliminar transacción?', `${detail.name} · ${formatSignedUSD(detail.amount)}`, [
+                { text: 'Cancelar', style: 'cancel' },
+                { text: 'Eliminar', style: 'destructive', onPress: () => void remove(detail) },
+              ]);
+            }} />
+          </>}
         </FormSheet>
       )}
     </ScreenContainer>
