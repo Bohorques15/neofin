@@ -1,5 +1,9 @@
+import { changeLabel, monthLabel, useReport } from '../../src/lib/reports';
 import { useSelectedBudget, useBudgetsStore } from '../../src/store/budgets';
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Alert, Modal, useWindowDimensions, type View as NativeView } from 'react-native';
+import Animated, { Easing, Keyframe, ReduceMotion } from 'react-native-reanimated';
+import { auth } from '../../src/lib/api';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -14,33 +18,65 @@ import { withAlpha } from '../../src/lib/color';
 import { formatUSD, formatSignedUSD } from '../../src/lib/format';
 import type { IconName } from '../../src/lib/icons';
 import {
-  CURRENT_PERIOD_LABEL,
   TRANSACTION_KINDS,
   type Transaction,
-} from '../../src/data/mock';
-import { computeTotals, useTransactionsStore } from '../../src/store/transactions';
+} from '../../src/data/models';
+import { useTransactionsStore } from '../../src/store/transactions';
 
 interface QuickAction {
   id: string;
   label: string;
   icon: IconName;
   color: string;
-  href: '/nueva-transaccion' | '/transacciones' | '/presupuestos' | '/reportes';
+  href: '/iniciar-transaccion' | '/transacciones' | '/presupuestos' | '/reportes';
 }
 
 const QUICK_ACTIONS: ReadonlyArray<QuickAction> = [
-  { id: 'quick-new', label: 'Nuevo', icon: 'add', color: '#2563EB', href: '/nueva-transaccion' },
+  { id: 'quick-new', label: 'Nuevo', icon: 'add', color: '#2563EB', href: '/iniciar-transaccion' },
   { id: 'quick-transactions', label: 'Movimientos', icon: 'receipt-outline', color: '#F59E0B', href: '/transacciones' },
   { id: 'quick-budgets', label: 'Presupuestos', icon: 'pie-chart-outline', color: '#B541FA', href: '/presupuestos' },
   { id: 'quick-reports', label: 'Reportes', icon: 'bar-chart-outline', color: '#10B981', href: '/reportes' },
 ];
 
 const RECENT_PREVIEW_COUNT = 5;
+const PROFILE_MENU_ENTER = new Keyframe({
+  from: { opacity: 0, transform: [{ scale: 0.95 }] },
+  to: { opacity: 1, transform: [{ scale: 1 }], easing: Easing.out(Easing.cubic) },
+}).duration(180).reduceMotion(ReduceMotion.System);
 
 export default function ResumenScreen() {
   const transactions = useTransactionsStore((state) => state.transactions);
 
-  const totals = useMemo(() => computeTotals(transactions), [transactions]);
+  const profileButton = useRef<NativeView>(null);
+  const { width } = useWindowDimensions();
+  const [profileAnchor, setProfileAnchor] = useState<{ top: number; right: number } | null>(null);
+  const closeProfile = () => setProfileAnchor(null);
+
+  function openProfile() {
+    profileButton.current?.measureInWindow((x, y, buttonWidth, height) => {
+      setProfileAnchor({ top: y + height + 8, right: width - x - buttonWidth });
+    });
+  }
+
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function signOut() {
+    if (!auth || signingOut) return;
+    setSigningOut(true);
+    try {
+      await auth.signOut();
+    } catch {
+      setSigningOut(false);
+      Alert.alert('No se pudo cerrar sesión', 'Vuelve a intentarlo.');
+    }
+  }
+
+  const report = useReport();
+  const current = report.data?.current;
+  const previous = report.data?.previous;
+  const income = (current?.incomeCents ?? 0) / 100;
+  const expense = (current?.expenseCents ?? 0) / 100;
+  const totals = { income, expense, net: income - expense };
   const recentExpenses = useMemo(
     () =>
       transactions
@@ -48,11 +84,6 @@ export default function ResumenScreen() {
         .slice(0, RECENT_PREVIEW_COUNT),
     [transactions],
   );
-  const expenseCount = useMemo(
-    () => transactions.filter((t) => t.kind === TRANSACTION_KINDS.EXPENSE).length,
-    [transactions],
-  );
-  const incomeCount = totals.count - expenseCount;
   const summary = useSelectedBudget();
   const categories = useBudgetsStore(state => state.categories);
   const topBudgets = [...summary.budgets].sort((a, b) => b.spent - a.spent).slice(0, 3);
@@ -62,8 +93,57 @@ export default function ResumenScreen() {
       <ScreenHeader
         title="¡Hola, Juan! 👋"
         subtitle="Aquí tienes un resumen de tus finanzas"
-        monthLabel={CURRENT_PERIOD_LABEL}
+        monthBelow
+        monthLabel={report.data ? monthLabel(report.data.month) : undefined}
+        right={
+          <Pressable
+            ref={profileButton}
+            testID="profile"
+            accessibilityRole="button"
+            accessibilityLabel="Perfil"
+            accessibilityState={{ expanded: Boolean(profileAnchor) }}
+            onPress={openProfile}
+            className="h-10 w-10 items-center justify-center rounded-pill bg-surface"
+            style={HAIRLINE_BORDER}
+          >
+            <Ionicons name="person-circle-outline" size={19} color="#64748B" />
+          </Pressable>
+        }
       />
+      <Modal
+        transparent
+        statusBarTranslucent
+        visible={Boolean(profileAnchor)}
+        onRequestClose={closeProfile}
+      >
+        <View className="flex-1" accessibilityViewIsModal>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar menú de perfil"
+            onPress={closeProfile}
+            className="absolute inset-0"
+          />
+          {profileAnchor && (
+            <Animated.View
+              entering={PROFILE_MENU_ENTER}
+              style={{ position: 'absolute', ...profileAnchor, transformOrigin: 'right top' }}
+            >
+              <Card className="p-1.5">
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ busy: signingOut, disabled: signingOut }}
+                  disabled={signingOut}
+                  onPress={() => void signOut()}
+                  className="min-h-12 min-w-48 flex-row items-center gap-3 rounded-input px-3 py-3 active:bg-canvas disabled:opacity-50"
+                >
+                  <Ionicons name="log-out-outline" size={21} color="#64748B" />
+                  <Text className="font-semibold text-ink">{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</Text>
+                </Pressable>
+              </Card>
+            </Animated.View>
+          )}
+        </View>
+      </Modal>
 
       <View className="mb-3 flex-row flex-wrap gap-2">
         {([
@@ -97,7 +177,7 @@ export default function ResumenScreen() {
               </Text>
             </View>
             <View className="rounded-pill bg-white/15 px-2.5 py-1">
-              <Text className="text-[10px] font-medium text-white">Actualizado hoy</Text>
+              <Text className="text-[10px] font-medium text-white">Mes actual</Text>
             </View>
           </View>
 
@@ -109,9 +189,7 @@ export default function ResumenScreen() {
 
             </View>
             <Text className="mt-0.5 text-[13px] text-white/70">
-              {totals.net >= 0
-                ? 'Superávit positivo +48.2% vs mes anterior'
-                : 'Déficit vs mes anterior'}
+              {report.isError ? 'No se pudo cargar el resumen' : report.isPending ? 'Cargando resumen…' : changeLabel(totals.net, ((previous?.incomeCents ?? 0) - (previous?.expenseCents ?? 0)) / 100)}
             </Text>
           </View>
 
@@ -125,7 +203,7 @@ export default function ResumenScreen() {
                 {formatSignedUSD(-totals.expense)}
               </Text>
               <Text className="mt-0.5 text-[10px] text-white/60">
-                {expenseCount} transacciones
+                {current?.expenseCount ?? 0} transacciones
               </Text>
             </View>
             <View className="flex-1 flex-col rounded-input bg-white/10 p-2.5">
@@ -136,7 +214,7 @@ export default function ResumenScreen() {
               <Text className="text-[15px] font-bold text-white">
                 {formatSignedUSD(totals.income)}
               </Text>
-              <Text className="mt-0.5 text-[10px] text-white/60">{incomeCount} depósitos</Text>
+              <Text className="mt-0.5 text-[10px] text-white/60">{current?.incomeCount ?? 0} depósitos</Text>
             </View>
           </View>
         </View>
@@ -265,7 +343,8 @@ export default function ResumenScreen() {
       </View>
       <Card className="gap-3">
         {topBudgets.map((budget, index) => {
-          const category = categories.find(item => item.id === budget.categoryId)!;
+          const category = categories.find(item => item.id === budget.categoryId);
+          if (!category) return null;
           return (
             <View
               key={budget.categoryId}
